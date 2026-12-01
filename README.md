@@ -1,1 +1,114 @@
-# trip-expense-splitter
+# Trip Expense Splitter
+
+A Java command-line application that turns a group trip's shared expenses into a short list of who pays whom.
+
+CSSD2101 Fall 2026 term project, done individually with the instructor's approval.
+
+> **Status:** in development. This README is updated with each finished issue.
+
+---
+
+## 1. Problem and users
+
+A group of friends on a trip each pay for different things. Some costs are shared and should be split (gas, hotel, food); others are personal. By the end of the trip everyone owes someone, and all they have is a messy list of transactions.
+
+The app gives one clear answer: who pays whom, and how much. Debts in both directions are netted. For example, if Brian owes Liam $60 and Liam owes Brian $40, the result is one payment of $20 from Brian to Liam.
+
+All members and transactions in this project, including the sample bank file, are fictional.
+
+## 2. Use cases and success criteria
+
+| # | A user can... | Done when (success criterion) |
+|---|---|---|
+| U1 | Create a trip and add its members | Every member is listed once; a duplicate name (any capitalization) is rejected |
+| U2 | Record an expense and choose who splits it: everyone, just the payer, or selected members | The expense is stored with each person's share, and the shares add up exactly to the amount |
+| U3 | Import a bank-export CSV, then review each transaction and choose who is pooling for it | Each reviewed row becomes an expense; every bad row is reported with its reason |
+| U4 | Finish the trip | A full breakdown is shown, and each person is notified of every amount they owe |
+| U5 | View "Owing" and "Owed" for any member | Shows who they pay and who pays them, with amounts |
+| U6 | Record a settle-up payment (full or partial) | Both members' balances update; when every balance is $0 the trip becomes Settled |
+| U7 | Add a late expense after finishing | The trip reopens; finishing again recalculates and re-sends notifications |
+
+## 3. Rules (invariants)
+
+Money is stored as whole cents in a `long`, never as a decimal.
+
+| # | Rule (must always hold) | Checked by |
+|---|---|---|
+| R0 | All members' balances always add up to exactly $0 | Follows from R4; proved by tests |
+| R1 | An expense amount is greater than $0 | `Expense` |
+| R2 | A settle-up payment is greater than $0 and cannot exceed what is owed; partial payments are allowed | `TripLedger` |
+| R3 | Every person in a split is a member of the trip, and a split has at least one person | `Expense` (size), `TripLedger` (membership) |
+| R4 | Shares add up exactly to the expense, to the cent; any leftover cent goes to the first person | `Expense` |
+| R5 | Adding an expense to a finished trip reopens it; finishing again recalculates and re-sends notifications | `TripLedger` |
+
+**Members:** names are unique ignoring capitalization ("Liam" and "liam" are the same person). Members cannot be removed once added, because their past expenses and payments would no longer balance.
+
+**Trip lifecycle:** Active → Finished (by finishing the trip) → Settled (when every balance is $0). A late expense moves a Finished trip back to Active.
+
+## 4. Failure behaviour
+
+Every operation validates first and changes state second, so a failure leaves the trip exactly as it was.
+
+| # | What goes wrong | What the app does |
+|---|---|---|
+| F1 | The bank file cannot be read, or reading fails partway | Shows an error and imports nothing |
+| F2 | Some rows are invalid (negative amount, missing date) | Lists each bad row with its reason and asks: import only the good rows, or cancel? Cancel changes nothing |
+| F3 | Data names someone who is not in the trip (for example a typo in the CSV) | The core rejects it with a clear message, even though the menus only offer real members |
+| F4 | Saving the trip fails (disk full, crash) | Shows an error; the previous save file stays complete (temporary file plus atomic move) |
+
+## 5. Public API: `TripLedger`
+
+`TripLedger` is the class the user interface talks to, so its public methods are the application's API. Names are matched ignoring capitalization.
+
+| Method | Use case | Accepts → result | Throws (state unchanged) |
+|---|---|---|---|
+| `addMember(String name)` | U1 | A non-blank name not already used → member added | `IllegalArgumentException` if blank or a duplicate; `NullPointerException` if null |
+| `addExpense(String payer, long cents, String description, Set<String> splitAmong)` | U2, U7 | Payer and everyone in the split are members, `cents > 0`, split not empty → expense recorded; a Finished trip reopens (R5) | `IllegalArgumentException` for a non-member, `cents <= 0`, or an empty split; `NullPointerException` for null arguments |
+| `recordPayment(String from, String to, long cents)` | U6 | Both are members, `0 < cents <=` what `from` owes `to` → payment recorded | `IllegalArgumentException` if a name is not a member, `cents <= 0`, or `cents` is more than owed |
+| `balances()` | R0 | → each member's balance in cents (positive = is owed, negative = owes); always sums to 0 | none |
+| `settlementPlan()` | U4, U5 | → list of transfers (who pays whom, how much) that clears every balance | none |
+| `finish()` | U4 | Trip is Active → Finished, and each debtor is notified | `IllegalStateException` if the trip is not Active |
+| `status()` | lifecycle | → `ACTIVE`, `FINISHED`, or `SETTLED` | none |
+
+The full contracts are in the Javadoc of each class.
+
+**About "fewest payments":** the settle-up plan matches the biggest debtor with the biggest creditor until every balance is $0. This always uses **at most n − 1 payments** for n members with non-zero balances. It is not always the absolute minimum: finding the true minimum is a much harder problem, and this trade-off is explained in the design rationale.
+
+## 6. Build and run
+
+Requirements: JDK 26. Maven is not needed; the project includes the Maven wrapper.
+
+```bash
+# Windows
+.\mvnw.cmd clean verify javadoc:javadoc   # build, run all tests, check Javadoc
+.\mvnw.cmd exec:java                       # run the app
+
+# macOS / Linux
+./mvnw clean verify javadoc:javadoc
+./mvnw exec:java
+```
+
+Every push is built and tested automatically by GitHub Actions (`.github/workflows/ci.yml`).
+
+## 7. Work plan and process
+
+Each piece of work is a GitHub issue. Each issue is done on its own branch, tested, reviewed by me in a pull request, and merged into `main`.
+
+| Issue | Work | Target |
+|---|---|---|
+| #1 | Requirements and API contracts (this README) | Dec 1 |
+| #2 | `Member` and `Expense` with split rules (R1, R3, R4) | Dec 2 |
+| #3 | `BalanceCalculator`: balances (R0) | Dec 3 |
+| #4 | Settle-up netting (Strategy) | Dec 3 |
+| #5 | `TripLedger`: payments, membership, lifecycle (R2, F3, R5) | Dec 4 |
+| #6 | Save and load (Repository, safe save) (F4) | Dec 4 |
+| #7 | CSV bank import with review (F1, F2) | Dec 5 |
+| #8 | Notifications (Observer) and console menu | Dec 5 |
+| #9 | UML, design rationale, requirements-to-test map, AI log | Dec 6 |
+| #10 | Video and ePortfolio | Dec 7 |
+
+## 8. Contributions and sources
+
+- **Team:** individual project (approved by the instructor). I do all planning, coding, testing, and review. Self-review through pull requests replaces peer code review, as approved.
+- **Reused:** the Maven wrapper, plugin versions, and build settings come from the course's Lab 5 starter project. The safe-save idea (temporary file plus atomic move) was first used in my Lab 4; it is rewritten here for this project.
+- **AI assistance:** see the AI Assistance Log (added with issue #9).
