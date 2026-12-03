@@ -12,7 +12,7 @@ CSSD2101 Fall 2026 term project, done individually with the instructor's approva
 
 A group of friends on a trip each pay for different things. Some costs are shared and should be split (gas, hotel, food); others are personal. By the end of the trip everyone owes someone, and all they have is a messy list of transactions.
 
-The app gives one clear answer: who pays whom, and how much. Debts in both directions are netted. For example, if Brian owes Liam $60 and Liam owes Brian $40, the result is one payment of $20 from Brian to Liam.
+The app gives one clear answer: who pays whom, and how much. Debts in both directions are netted. For example, if Brian owes Liam \$60 and Liam owes Brian \$40, the result is one payment of \$20 from Brian to Liam.
 
 All members and transactions in this project, including the sample bank file, are fictional.
 
@@ -37,8 +37,8 @@ Money is stored as whole cents in a `long`, never as a decimal.
 | R0 | All members' balances always add up to exactly $0 | Follows from R4; proved by tests |
 | R1 | An expense amount is greater than $0 | `Expense` |
 | R2 | A settle-up payment is greater than $0 and cannot exceed what is owed; partial payments are allowed | `TripLedger` |
-| R3 | Every person in a split is a member of the trip, and a split has at least one person | `Expense` (size), `TripLedger` (membership) |
-| R4 | Shares add up exactly to the expense, to the cent; any leftover cent goes to the first person | `Expense` |
+| R3 | Every person in a split is a member of the trip, and a split has at least one person, and no one appears twice | `Expense` (size, duplicates), `TripLedger` (membership) |
+| R4 | Shares add up exactly to the expense, to the cent; leftover cents are given one each to the first people in the split, so shares never differ by more than 1 cent | `Expense` |
 | R5 | Adding an expense to a finished trip reopens it; finishing again recalculates and re-sends notifications | `TripLedger` |
 
 **Members:** names are unique ignoring capitalization ("Liam" and "liam" are the same person). Members cannot be removed once added, because their past expenses and payments would no longer balance.
@@ -63,7 +63,7 @@ Every operation validates first and changes state second, so a failure leaves th
 | Method | Use case | Accepts → result | Throws (state unchanged) |
 |---|---|---|---|
 | `addMember(String name)` | U1 | A non-blank name not already used → member added | `IllegalArgumentException` if blank or a duplicate; `NullPointerException` if null |
-| `addExpense(String payer, long cents, String description, Set<String> splitAmong)` | U2, U7 | Payer and everyone in the split are members, `cents > 0`, split not empty → expense recorded; a Finished trip reopens (R5) | `IllegalArgumentException` for a non-member, `cents <= 0`, or an empty split; `NullPointerException` for null arguments |
+| `addExpense(String payer, long cents, String description, List<String> splitAmong)` | U2, U7 | Payer and everyone in the split are members, `cents > 0`, split not empty, no duplicates, description not blank → expense recorded; a Finished trip reopens (R5) | `IllegalArgumentException` for a non-member, `cents <= 0`, an empty split, a duplicate in the split, or a blank description; `NullPointerException` for null arguments |
 | `recordPayment(String from, String to, long cents)` | U6 | Both are members, `0 < cents <=` what `from` owes `to` → payment recorded | `IllegalArgumentException` if a name is not a member, `cents <= 0`, or `cents` is more than owed |
 | `balances()` | R0 | → each member's balance in cents (positive = is owed, negative = owes); always sums to 0 | none |
 | `settlementPlan()` | U4, U5 | → list of transfers (who pays whom, how much) that clears every balance | none |
