@@ -37,13 +37,13 @@ Money is stored as whole cents in a `long`, never as a decimal.
 | R0 | All members' balances always add up to exactly $0 | Follows from R4; proved by tests |
 | R1 | An expense amount is greater than $0 | `Expense` |
 | R2 | A settle-up payment is greater than $0 and cannot exceed what is owed; partial payments are allowed | `TripLedger` |
-| R3 | Every person in a split is a member of the trip, and a split has at least one person, and no one appears twice | `Expense` (size, duplicates), `TripLedger` (membership) |
+| R3 | Every person in a split is a member of the trip, a split has at least one person, and no one appears twice | `Expense` (size, duplicates), `TripLedger` (membership) |
 | R4 | Shares add up exactly to the expense, to the cent; leftover cents are given one each to the first people in the split, so shares never differ by more than 1 cent | `Expense` |
-| R5 | Adding an expense to a finished trip reopens it; finishing again recalculates and re-sends notifications | `TripLedger` |
+| R5 | Adding an expense to a Finished or Settled trip reopens it; finishing again recalculates and re-sends notifications | `TripLedger` |
 
 **Members:** names are unique ignoring capitalization ("Liam" and "liam" are the same person). Members cannot be removed once added, because their past expenses and payments would no longer balance.
 
-**Trip lifecycle:** Active → Finished (by finishing the trip) → Settled (when every balance is $0). A late expense moves a Finished trip back to Active.
+**Trip lifecycle:** Active → Finished (by finishing the trip) → Settled (when every balance is $0). A late expense moves a Finished or Settled trip back to Active.
 
 ## 4. Failure behaviour
 
@@ -60,19 +60,22 @@ Every operation validates first and changes state second, so a failure leaves th
 
 `TripLedger` is the class the user interface talks to, so its public methods are the application's API. Names are matched ignoring capitalization.
 
+**Creating a ledger:** `new TripLedger(SettlementStrategy strategy)`. The settle-up method is passed in (Strategy pattern), so a different algorithm can be swapped in without changing `TripLedger`. The app uses `GreedySettlementStrategy`. A null strategy throws `NullPointerException`.
+
 | Method | Use case | Accepts → result | Throws (state unchanged) |
 |---|---|---|---|
 | `addMember(String name)` | U1 | A non-blank name not already used → member added | `IllegalArgumentException` if blank or a duplicate; `NullPointerException` if null |
-| `addExpense(String payer, long cents, String description, List<String> splitAmong)` | U2, U7 | Payer and everyone in the split are members, `cents > 0`, split not empty, no duplicates, description not blank → expense recorded; a Finished trip reopens (R5) | `IllegalArgumentException` for a non-member, `cents <= 0`, an empty split, a duplicate in the split, or a blank description; `NullPointerException` for null arguments |
-| `recordPayment(String from, String to, long cents)` | U6 | Both are members, `0 < cents <=` what `from` owes `to` → payment recorded | `IllegalArgumentException` if a name is not a member, `cents <= 0`, or `cents` is more than owed |
+| `addExpense(String payer, long cents, String description, List<String> splitAmong)` | U2, U7 | Payer and everyone in the split are members, `cents > 0`, split not empty, no duplicates, description not blank → expense recorded; a Finished or Settled trip reopens (R5) | `IllegalArgumentException` for a non-member, `cents <= 0`, an empty split, a duplicate in the split, or a blank description; `NullPointerException` for null arguments |
+| `recordPayment(String from, String to, long cents)` | U6 | Trip is Finished, both are members, `0 < cents <=` the amount on the `from → to` transfer in the current settlement plan → payment recorded; when every balance reaches 0 the trip becomes Settled | `IllegalStateException` if the trip is not Finished; `IllegalArgumentException` if a name is not a member, `cents <= 0`, `from` and `to` are the same, or `cents` exceeds the planned amount |
 | `balances()` | R0 | → each member's balance in cents (positive = is owed, negative = owes); always sums to 0 | none |
 | `settlementPlan()` | U4, U5 | → list of transfers (who pays whom, how much) that clears every balance | none |
-| `finish()` | U4 | Trip is Active → Finished, and each debtor is notified | `IllegalStateException` if the trip is not Active |
+| `finish()` | U4 | Trip is Active → Finished (or Settled straight away if no one owes anything) | `IllegalStateException` if the trip is not Active |
 | `status()` | lifecycle | → `ACTIVE`, `FINISHED`, or `SETTLED` | none |
+| `members()`, `expenses()`, `payments()` | display, saving | → read-only copies of the trip's data | none |
 
 The full contracts are in the Javadoc of each class.
 
-**About "fewest payments":** the settle-up plan matches the biggest debtor with the biggest creditor until every balance is $0. This always uses **at most n − 1 payments** for n members with non-zero balances. It is not always the absolute minimum: finding the true minimum is a much harder problem, and this trade-off is explained in the design rationale.
+**About "fewest payments":** the settle-up plan matches the biggest debtor with the biggest creditor until every balance is \$0. This always uses **at most n − 1 payments** for n members with non-zero balances. It is not always the absolute minimum: finding the true minimum is a much harder problem, and this trade-off is explained in the design rationale.
 
 ## 6. Build and run
 
@@ -94,18 +97,18 @@ Every push is built and tested automatically by GitHub Actions (`.github/workflo
 
 Each piece of work is a GitHub issue. Each issue is done on its own branch, tested, reviewed by me in a pull request, and merged into `main`.
 
-| Issue | Work | Target |
-|---|---|---|
-| #1 | Requirements and API contracts (this README) | Dec 1 |
-| #2 | `Member` and `Expense` with split rules (R1, R3, R4) | Dec 2 |
-| #3 | `BalanceCalculator`: balances (R0) | Dec 3 |
-| #4 | Settle-up netting (Strategy) | Dec 3 |
-| #5 | `TripLedger`: payments, membership, lifecycle (R2, F3, R5) | Dec 4 |
-| #6 | Save and load (Repository, safe save) (F4) | Dec 4 |
-| #7 | CSV bank import with review (F1, F2) | Dec 5 |
-| #8 | Notifications (Observer) and console menu | Dec 5 |
-| #9 | UML, design rationale, requirements-to-test map, AI log | Dec 6 |
-| #10 | Video and ePortfolio | Dec 7 |
+| Issue | Work | Target | Status |
+|---|---|---|---|
+| #1 | Requirements and API contracts (this README) | Dec 1 | Done |
+| #2 | `Member` and `Expense` with split rules (R1, R3, R4) | Dec 2 | Done |
+| #3 | `BalanceCalculator`: balances (R0) | Dec 3 | Done |
+| #4 | Settle-up netting (Strategy) | Dec 3 | Done |
+| #5 | `TripLedger`: payments, membership, lifecycle (R2, F3, R5) | Dec 4 | Done |
+| #6 | Save and load (Repository, safe save) (F4) | Dec 4 | To do |
+| #7 | CSV bank import with review (F1, F2) | Dec 5 | To do |
+| #8 | Notifications (Observer) and console menu | Dec 5 | To do |
+| #9 | UML, design rationale, requirements-to-test map, AI log | Dec 6 | To do |
+| #10 | Video and ePortfolio | Dec 7 | To do |
 
 ## 8. Contributions and sources
 
