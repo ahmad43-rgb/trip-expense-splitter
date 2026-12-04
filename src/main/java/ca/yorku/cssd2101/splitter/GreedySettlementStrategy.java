@@ -24,6 +24,7 @@ public class GreedySettlementStrategy implements SettlementStrategy {
      * @return the transfers needed to settle all balances
      * @throws NullPointerException if balances is null
      * @throws IllegalArgumentException if balances do not sum to zero
+     * @throws ArithmeticException if a balance calculation overflows
      */
     @Override
     public List<Transfer> settle(Map<Member, Long> balances) {
