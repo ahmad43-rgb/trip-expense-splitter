@@ -85,5 +85,44 @@ class BalanceCalculatorTest {
         assertThrows(NullPointerException.class, () ->
                 calculator.balances(members, null)
         );
+        assertThrows(NullPointerException.class,
+                () -> calculator.balances(List.of(), List.of(), null));
+    }
+
+    @Test
+    void paymentsUpdateBalancesCorrectly() {
+        var liam = new Member("Liam");
+        var brian = new Member("Brian");
+        var sara = new Member("Sara");
+
+        var members = List.of(liam, brian, sara);
+
+        var expenses = List.of(
+                new Expense(liam, 3000, "Gas", List.of(liam, brian, sara)),
+                new Expense(brian, 900, "Snacks", List.of(brian, sara))
+        );
+
+        var payments = List.of(
+                new Transfer(sara, liam, 1450)
+        );
+
+        var balances = new BalanceCalculator().balances(members, expenses, payments);
+
+        assertEquals(550L, balances.get(liam));
+        assertEquals(-550L, balances.get(brian));
+        assertEquals(0L, balances.get(sara));
+        assertEquals(0L, balances.values().stream().mapToLong(Long::longValue).sum());
+    }
+
+    @Test
+    void paymentWithUnknownMemberIsRejected() {
+        var liam = new Member("Liam");
+        var unknown = new Member("Unknown");
+
+        assertThrows(IllegalArgumentException.class,
+                () -> new BalanceCalculator().balances(
+                        List.of(liam),
+                        List.of(),
+                        List.of(new Transfer(unknown, liam, 100))));
     }
 }
