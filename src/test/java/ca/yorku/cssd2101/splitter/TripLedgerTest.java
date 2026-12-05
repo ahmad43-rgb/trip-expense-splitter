@@ -2,6 +2,7 @@ package ca.yorku.cssd2101.splitter;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -106,8 +107,7 @@ class TripLedgerTest {
         assertEquals(
                 List.of(
                         new Transfer(new Member("Sara"), new Member("Liam"), 1450),
-                        new Transfer(new Member("Brian"), new Member("Liam"), 550)
-                ),
+                        new Transfer(new Member("Brian"), new Member("Liam"), 550)),
                 ledger.settlementPlan());
     }
 
@@ -262,8 +262,7 @@ class TripLedgerTest {
         var unknown = new Member("Unknown");
 
         var expenses = List.of(
-                new Expense(liam, 1000, "Lunch", List.of(liam, unknown))
-        );
+                new Expense(liam, 1000, "Lunch", List.of(liam, unknown)));
 
         assertThrows(IllegalArgumentException.class,
                 () -> TripLedger.restore(
@@ -272,5 +271,74 @@ class TripLedgerTest {
                         expenses,
                         List.of(),
                         TripStatus.ACTIVE));
+    }
+
+    @Test
+    void observerIsNotifiedWhenTripFinishes() {
+        var ledger = handExample();
+        List<List<Transfer>> received = new ArrayList<>();
+
+        ledger.addObserver(plan -> received.add(List.copyOf(plan)));
+        ledger.finish();
+
+        assertEquals(1, received.size());
+        assertEquals(ledger.settlementPlan(), received.get(0));
+    }
+
+    @Test
+    void observerIsNotifiedAgainWithNewPlanAfterReopening() {
+        var ledger = handExample();
+        List<List<Transfer>> received = new ArrayList<>();
+
+        ledger.addObserver(plan -> received.add(List.copyOf(plan)));
+
+        ledger.finish();
+
+        var firstPlan = ledger.settlementPlan();
+
+        ledger.addExpense("Liam", 300, "Lunch",
+                List.of("Liam", "Brian"));
+
+        ledger.finish();
+
+        assertEquals(2, received.size());
+        assertEquals(firstPlan, received.get(0));
+        assertEquals(ledger.settlementPlan(), received.get(1));
+        assertNotEquals(received.get(0), received.get(1));
+    }
+
+    @Test
+    void failedSecondFinishDoesNotNotifyAgain() {
+        var ledger = handExample();
+        List<List<Transfer>> received = new ArrayList<>();
+
+        ledger.addObserver(plan -> received.add(List.copyOf(plan)));
+        ledger.finish();
+
+        assertThrows(IllegalStateException.class, ledger::finish);
+
+        assertEquals(1, received.size());
+    }
+
+    @Test
+    void observerReceivesEmptyPlanWhenTripSettlesImmediately() {
+        var ledger = new TripLedger(new GreedySettlementStrategy());
+        ledger.addMember("Liam");
+
+        List<List<Transfer>> received = new ArrayList<>();
+        ledger.addObserver(plan -> received.add(List.copyOf(plan)));
+
+        ledger.finish();
+
+        assertEquals(1, received.size());
+        assertTrue(received.get(0).isEmpty());
+    }
+
+    @Test
+    void rejectsNullObserver() {
+        var ledger = handExample();
+
+        assertThrows(NullPointerException.class,
+                () -> ledger.addObserver(null));
     }
 }
