@@ -255,4 +255,22 @@ class TripLedgerTest {
         assertThrows(UnsupportedOperationException.class,
                 () -> ledger.payments().clear());
     }
+
+    @Test
+    void restoreRejectsExpenseWithUnknownMember() {
+        var liam = new Member("Liam");
+        var unknown = new Member("Unknown");
+
+        var expenses = List.of(
+                new Expense(liam, 1000, "Lunch", List.of(liam, unknown))
+        );
+
+        assertThrows(IllegalArgumentException.class,
+                () -> TripLedger.restore(
+                        new GreedySettlementStrategy(),
+                        List.of(liam),
+                        expenses,
+                        List.of(),
+                        TripStatus.ACTIVE));
+    }
 }
