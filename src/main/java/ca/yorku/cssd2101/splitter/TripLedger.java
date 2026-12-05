@@ -204,4 +204,72 @@ public class TripLedger {
 
         return members.get(index);
     }
+
+    /**
+     * Rebuilds a trip from validated saved data without exposing restoration
+     * directly to the user interface.
+     *
+     * @param strategy the settlement strategy
+     * @param members the saved members
+     * @param expenses the saved expenses
+     * @param payments the saved payments
+     * @param status the saved trip status
+     * @return the restored trip
+     * @throws IllegalArgumentException if the saved data is invalid
+     */
+    static TripLedger restore(
+            SettlementStrategy strategy,
+            List<Member> members,
+            List<Expense> expenses,
+            List<Transfer> payments,
+            TripStatus status) {
+
+        Objects.requireNonNull(members, "Members cannot be null");
+        Objects.requireNonNull(expenses, "Expenses cannot be null");
+        Objects.requireNonNull(payments, "Payments cannot be null");
+        Objects.requireNonNull(status, "Status cannot be null");
+
+        TripLedger ledger = new TripLedger(strategy);
+
+        for (Member member : members) {
+            ledger.addMember(member.name());
+        }
+
+        for (Expense expense : expenses) {
+
+            List<String> splitNames = expense.splitAmong().stream()
+                    .map(Member::name)
+                    .toList();
+
+            ledger.addExpense(
+                    expense.payer().name(),
+                    expense.amountCents(),
+                    expense.description(),
+                    splitNames);
+        }
+
+        for (Transfer payment : payments) {
+            ledger.findMember(payment.from().name());
+            ledger.findMember(payment.to().name());
+            ledger.payments.add(payment);
+        }
+
+        Map<Member, Long> restoredBalances =
+                ledger.calculator.balances(
+                        ledger.members, ledger.expenses, ledger.payments);
+
+        boolean allZero = restoredBalances.values().stream()
+                .allMatch(balance -> balance == 0L);
+
+        if (status == TripStatus.SETTLED && !allZero) {
+            throw new IllegalArgumentException("Settled trip has unpaid balances");
+        }
+
+        if (status == TripStatus.FINISHED && allZero) {
+            throw new IllegalArgumentException("Finished trip has no outstanding balances");
+        }
+
+        ledger.status = status;
+        return ledger;
+    }
 }

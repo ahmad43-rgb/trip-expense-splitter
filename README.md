@@ -77,7 +77,27 @@ The full contracts are in the Javadoc of each class.
 
 **About "fewest payments":** the settle-up plan matches the biggest debtor with the biggest creditor until every balance is \$0. This always uses **at most n − 1 payments** for n members with non-zero balances. It is not always the absolute minimum: finding the true minimum is a much harder problem, and this trade-off is explained in the design rationale.
 
-## 6. Build and run
+## 6. Saving and loading
+
+Trips are saved through the `TripRepository` interface (Repository pattern), so `TripLedger` never deals with files. `FileTripRepository` stores a trip as a versioned plain-text file, one record per line:
+
+```
+TRIP 1
+STATUS FINISHED
+MEMBER Liam
+MEMBER Brian
+MEMBER Sara
+EXPENSE Liam 3000 Gas Liam,Brian,Sara
+EXPENSE Brian 900 Snacks Brian,Sara
+PAYMENT Sara Liam 500
+```
+
+- **Version header:** `TRIP 1` identifies the format, so a future format change can be detected.
+- **Encoding:** every name and description is URL-encoded, so spaces, commas, and symbols (for example `Dinner, drinks & tip`) cannot break the format.
+- **Safe save (F4):** the trip is written to a temporary file in the same folder and then moved over the old file in one atomic step. If anything fails, the temporary file is deleted and the previous save stays complete.
+- **Checked loading:** a missing, corrupt, or inconsistent file throws `IOException`. Problems in a record name the line number; problems with the trip as a whole (for example a Settled trip with unpaid balances) are reported as invalid trip data. Every expense is rebuilt through the normal rules, so a hand-edited file cannot create an invalid trip.
+
+## 7. Build and run
 
 Requirements: JDK 26. Maven is not needed; the project includes the Maven wrapper.
 
@@ -93,7 +113,7 @@ Requirements: JDK 26. Maven is not needed; the project includes the Maven wrappe
 
 Every push is built and tested automatically by GitHub Actions (`.github/workflows/ci.yml`).
 
-## 7. Work plan and process
+## 8. Work plan and process
 
 Each piece of work is a GitHub issue. Each issue is done on its own branch, tested, reviewed by me in a pull request, and merged into `main`.
 
@@ -104,13 +124,13 @@ Each piece of work is a GitHub issue. Each issue is done on its own branch, test
 | #3 | `BalanceCalculator`: balances (R0) | Dec 3 | Done |
 | #4 | Settle-up netting (Strategy) | Dec 3 | Done |
 | #5 | `TripLedger`: payments, membership, lifecycle (R2, F3, R5) | Dec 4 | Done |
-| #6 | Save and load (Repository, safe save) (F4) | Dec 4 | To do |
+| #6 | Save and load (Repository, safe save) (F4) | Dec 4 | Done |
 | #7 | CSV bank import with review (F1, F2) | Dec 5 | To do |
 | #8 | Notifications (Observer) and console menu | Dec 5 | To do |
 | #9 | UML, design rationale, requirements-to-test map, AI log | Dec 6 | To do |
 | #10 | Video and ePortfolio | Dec 7 | To do |
 
-## 8. Contributions and sources
+## 9. Contributions and sources
 
 - **Team:** individual project (approved by the instructor). I do all planning, coding, testing, and review. Self-review through pull requests replaces peer code review, as approved.
 - **Reused:** the Maven wrapper, plugin versions, and build settings come from the course's Lab 5 starter project. The safe-save idea (temporary file plus atomic move) was first used in my Lab 4; it is rewritten here for this project.
