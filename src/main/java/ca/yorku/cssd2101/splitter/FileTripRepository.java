@@ -173,6 +173,7 @@ public class FileTripRepository implements TripRepository {
             }
         }
 
+
         if (status == null) {
             throw new IOException("Line 2: missing STATUS record");
         }
