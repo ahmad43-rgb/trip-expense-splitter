@@ -95,7 +95,7 @@ class ConsoleAppTest {
                 Liam
                 3
                 """ + csv + """
-                
+
                 Liam
                 n
                 0
@@ -126,7 +126,7 @@ class ConsoleAppTest {
                 Liam
                 3
                 """ + csv + """
-                
+
                 Liam
                 y
                 0
@@ -276,10 +276,48 @@ class ConsoleAppTest {
                 Brian
                 3
                 """ + csv + """
-                
+
                 Liam
                 0
                 9
+                0
+                0
+                """;
+
+        ConsoleApp app = createApp(input, output, ledger);
+        app.run();
+
+        String result = output.toString(StandardCharsets.UTF_8);
+
+        assertEquals(2, ledger.expenses().size());
+        assertTrue(result.contains("Invalid selection:"));
+        assertTrue(result.contains("2 transaction(s) imported."));
+    }
+
+    @Test
+    void duplicateCsvSplitSelectionIsAskedAgain() throws IOException {
+        Path csv = tempDir.resolve("transactions.csv");
+
+        Files.writeString(csv, """
+                date,description,amount
+                2026-12-01,Groceries,40.00
+                2026-12-02,Gas,30.00
+                """);
+
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        TripLedger ledger = new TripLedger(new GreedySettlementStrategy());
+
+        String input = """
+                1
+                Liam
+                1
+                Brian
+                3
+                """ + csv + """
+
+                Liam
+                0
+                2,2
                 0
                 0
                 """;

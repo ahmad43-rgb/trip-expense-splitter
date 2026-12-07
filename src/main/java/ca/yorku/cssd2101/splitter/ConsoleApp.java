@@ -150,10 +150,7 @@ public class ConsoleApp {
             return;
         }
 
-        boolean payerExists = ledger.members().stream()
-                .anyMatch(member -> member.name().equalsIgnoreCase(payer));
-
-        if (!payerExists) {
+        if (!ledger.members().contains(new Member(payer))) {
             throw new IllegalArgumentException("Payer is not a trip member: " + payer);
         }
 
@@ -330,7 +327,13 @@ public class ConsoleApp {
                 throw new IllegalArgumentException("Invalid member selection.");
             }
 
-            selected.add(members.get(number - 1).name());
+            String name = members.get(number - 1).name();
+
+            if (selected.contains(name)) {
+                throw new IllegalArgumentException("Member selected twice.");
+            }
+
+            selected.add(name);
         }
 
         return selected;
