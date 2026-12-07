@@ -15,6 +15,7 @@ public class TripLedger {
     private final List<Transfer> payments = new ArrayList<>();
     private final BalanceCalculator calculator = new BalanceCalculator();
     private final SettlementStrategy strategy;
+    private final List<TripObserver> observers = new ArrayList<>();
     private TripStatus status = TripStatus.ACTIVE;
 
     /**
@@ -25,6 +26,16 @@ public class TripLedger {
      */
     public TripLedger(SettlementStrategy strategy) {
         this.strategy = Objects.requireNonNull(strategy, "Strategy cannot be null");
+    }
+
+    /**
+     * Adds an observer to the trip.
+     *
+     * @param observer the observer to notify when the trip finishes
+     * @throws NullPointerException if observer is null
+     */
+    public void addObserver(TripObserver observer) {
+        observers.add(Objects.requireNonNull(observer, "Observer cannot be null"));
     }
 
     /**
@@ -143,7 +154,10 @@ public class TripLedger {
     }
 
     /**
-     * Finishes the trip.
+     * Finishes the trip and notifies all observers.
+     *
+     * Observers are notified after the status changes. An observer failure
+     * does not undo the status change.
      *
      * @throws IllegalStateException if the trip is not active
      */
@@ -156,6 +170,12 @@ public class TripLedger {
                 .allMatch(balance -> balance == 0L);
 
         status = settled ? TripStatus.SETTLED : TripStatus.FINISHED;
+
+        List<Transfer> plan = settlementPlan();
+
+        for (TripObserver observer : observers) {
+            observer.tripFinished(plan);
+        }
     }
 
     /**
@@ -236,7 +256,6 @@ public class TripLedger {
         }
 
         for (Expense expense : expenses) {
-
             List<String> splitNames = expense.splitAmong().stream()
                     .map(Member::name)
                     .toList();

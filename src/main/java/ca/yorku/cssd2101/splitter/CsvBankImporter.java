@@ -9,7 +9,6 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.regex.Pattern;
 
 /**
  * Reads and validates bank transactions from a CSV file.
@@ -17,8 +16,6 @@ import java.util.regex.Pattern;
 public class CsvBankImporter {
 
     private static final String HEADER = "date,description,amount";
-    private static final Pattern AMOUNT_PATTERN =
-            Pattern.compile("\\d+(\\.\\d{1,2})?");
 
     /**
      * Creates a bank CSV importer.
@@ -78,25 +75,13 @@ public class CsvBankImporter {
                 }
 
                 LocalDate date = LocalDate.parse(dateText);
-
-                if (!AMOUNT_PATTERN.matcher(amountText).matches()) {
-                    throw new IllegalArgumentException("Invalid amount format");
-                }
-
-                String[] amountParts = amountText.split("\\.", -1);
-                long dollars = Long.parseLong(amountParts[0]);
-                long cents = amountParts.length == 1
-                        ? 0
-                        : Long.parseLong((amountParts[1] + "0").substring(0, 2));
-
-                long amountCents = Math.addExact(
-                        Math.multiplyExact(dollars, 100), cents);
+                long amountCents = Money.parseCents(amountText);
 
                 goodRows.add(new BankRow(date, description, amountCents));
 
             } catch (DateTimeParseException exception) {
                 badRows.add(new BadRow(lineNumber, "Invalid date"));
-            } catch (IllegalArgumentException | ArithmeticException exception) {
+            } catch (IllegalArgumentException exception) {
                 badRows.add(new BadRow(lineNumber, exception.getMessage()));
             }
         }

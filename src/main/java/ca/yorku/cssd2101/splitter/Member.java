@@ -9,20 +9,26 @@ import java.util.Locale;
  * @param name the member's name
  */
 public record Member(String name) {
+
     /**
      * Validates and normalizes the member's name.
      *
      * @throws NullPointerException if the name is null
-     * @throws IllegalArgumentException if the name is blank
+     * @throws IllegalArgumentException if the name is blank or contains only digits
      */
     public Member {
         if (name == null) {
             throw new NullPointerException("name must not be null");
         }
+
         name = name.strip();
 
         if (name.isBlank()) {
             throw new IllegalArgumentException("name must not be blank");
+        }
+
+        if (name.matches("\\d+")) {
+            throw new IllegalArgumentException("name cannot contain only digits");
         }
     }
 
