@@ -5,7 +5,7 @@ A Java command-line application that turns a group trip's shared expenses into a
 CSSD2101 Fall 2026 term project, done individually with the instructor's approval.
 
 > **Status:** in development. This README is updated with each finished issue.
- 
+
 ---
 
 ## 1. Problem and users
@@ -139,7 +139,7 @@ Requirements: JDK 26. Maven is not needed; the project includes the Maven wrappe
 # Windows
 .\mvnw.cmd clean verify javadoc:javadoc   # build, run all tests, check Javadoc
 .\mvnw.cmd compile exec:java               # run the app
- 
+
 # macOS / Linux
 ./mvnw clean verify javadoc:javadoc
 ./mvnw compile exec:java
@@ -179,7 +179,16 @@ Brian pays Liam $5.50
 
 The app is built with dependency injection: `Main` creates the ledger, the repository, the importer, and the input and output streams, and passes them into `ConsoleApp`. This lets the tests run the whole menu with typed-in input, captured output, and an in-memory repository.
 
-## 11. Work plan and process
+## 11. Design documents
+
+| Document | What it contains |
+|---|---|
+| [UML class diagram](docs/uml.md) | Every class, its main fields and methods, and how the classes connect |
+| [Design rationale](docs/design-rationale.md) | Why each pattern was chosen, the alternatives, the costs, and the known limitations |
+| [Requirements-to-test map](docs/test-map.md) | Every use case, rule and failure from this README, with the tests that prove it (106 tests) |
+| [AI Assistance Log](docs/ai-log.md) | What AI was used for, and how its output was checked |
+
+## 12. Work plan and process
 
 Each piece of work is a GitHub issue. Each issue is done on its own branch, tested, reviewed by me in a pull request, and merged into `main`.
 
@@ -193,12 +202,11 @@ Each piece of work is a GitHub issue. Each issue is done on its own branch, test
 | #6 | Save and load (Repository, safe save) (F4) | Dec 4 | Done |
 | #7 | CSV bank import with review (F1, F2) | Dec 5 | Done |
 | #8 | Notifications (Observer) and console menu (F5) | Dec 5 | Done |
-| #9 | UML, design rationale, requirements-to-test map, AI log | Dec 6 | To do |
+| #9 | UML, design rationale, requirements-to-test map, AI log | Dec 6 | Done |
 | #10 | Video and ePortfolio | Dec 7 | To do |
 
-## 12. Contributions and sources
+## 13. Contributions and sources
 
 - **Team:** individual project (approved by the instructor). I do all planning, coding, testing, and review. Self-review through pull requests replaces peer code review, as approved.
 - **Reused:** the Maven wrapper, plugin versions, and build settings come from the course's Lab 5 starter project. The safe-save idea (temporary file plus atomic move) was first used in my Lab 4; it is rewritten here for this project.
-- **AI assistance:** see the AI Assistance Log (added with issue #9).
- 
+- **AI assistance:** see the [AI Assistance Log](docs/ai-log.md).
