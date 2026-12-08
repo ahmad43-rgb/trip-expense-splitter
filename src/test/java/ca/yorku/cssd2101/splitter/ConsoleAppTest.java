@@ -332,6 +332,51 @@ class ConsoleAppTest {
         assertTrue(result.contains("2 transaction(s) imported."));
     }
 
+    @Test
+    void recordsPaymentsAndDisplaysZeroBalancesThroughMenu() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        TripLedger ledger = new TripLedger(new GreedySettlementStrategy());
+
+        String input = """
+            1
+            Liam
+            1
+            Brian
+            1
+            Sara
+            2
+            Liam
+            20
+            Gas
+            2,3
+            2
+            Brian
+            9
+            Snacks
+            2,3
+            6
+            7
+            Sara
+            Liam
+            14.50
+            7
+            Brian
+            Liam
+            5.50
+            4
+            0
+            """;
+
+        ConsoleApp app = createApp(input, output, ledger);
+        app.run();
+
+        String result = output.toString(StandardCharsets.UTF_8);
+
+        assertTrue(result.contains("Payment recorded."));
+        assertTrue(result.contains("Liam: +$0.00"));
+        assertEquals(TripStatus.SETTLED, ledger.status());
+    }
+
     private ConsoleApp createApp(
             String input,
             ByteArrayOutputStream output,
