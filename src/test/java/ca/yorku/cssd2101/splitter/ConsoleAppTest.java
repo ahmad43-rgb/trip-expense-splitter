@@ -407,4 +407,15 @@ class ConsoleAppTest {
                 repository,
                 new CsvBankImporter());
     }
+
+    @Test
+    void menuIsShownBeforeAnyInput() {
+        ByteArrayOutputStream output = new ByteArrayOutputStream();
+        TripLedger ledger = new TripLedger(new GreedySettlementStrategy());
+        ConsoleApp app = createApp("", output, ledger);
+
+        app.run();
+
+        assertTrue(output.toString().contains("1) Add member"));
+    }
 }

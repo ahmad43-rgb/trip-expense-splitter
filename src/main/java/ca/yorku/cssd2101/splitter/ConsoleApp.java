@@ -52,8 +52,12 @@ public class ConsoleApp {
     public void run() {
         boolean running = true;
 
-        while (running && scanner.hasNextLine()) {
+        while (running) {
             showMenu();
+
+            if (!scanner.hasNextLine()) {
+                break;
+            }
 
             String choice = scanner.nextLine().trim();
 
