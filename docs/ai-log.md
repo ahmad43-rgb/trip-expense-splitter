@@ -18,6 +18,7 @@ This log records every use of AI in the project: which tool, what it was used fo
 | #2–#8 | Explained Java concepts and APIs when I asked (records, `List.copyOf`, `Objects.requireNonNull`, atomic file moves, `BigDecimal`, Mermaid syntax) | Decided how and where to use them | My own tests |
 | #5–#8 | Wrote full replacement versions of the README after each issue, so the documentation matched the finished code | Gave the content (what each issue added) and reviewed each version | Checked each claim against the code; ran the documented build and run commands |
 | #9 | Drafted `docs/design-rationale.md`, `docs/test-map.md` (from my list of test names), `docs/uml.md` and this log | Checked every claim, class name and test name against my code; removed or fixed anything that was not true | Compared the UML with my classes; every test named in the map exists and passes |
+| #10 | When I ran the app outside IntelliJ, the menu only appeared after pressing Enter. The AI explained the cause in words (`hasNextLine()` was checked before `showMenu()`) | Wrote the fix and the regression test `menuIsShownBeforeAnyInput` | The new test fails on the old code and passes on the new code |
 
 ## Where I disagreed with the AI
 
@@ -29,9 +30,10 @@ This log records every use of AI in the project: which tool, what it was used fo
 - It did not run anything on my computer or push to my repository.
 - It did not make design decisions for me: the features, rules, patterns and trade-offs were my choices, and the AI's role was to question and review them.
 
+
 ## How the project as a whole was verified
 
-- `.\mvnw.cmd clean verify javadoc:javadoc` passes: 106 tests, 0 failures, and Javadoc with no warnings.
+- `.\mvnw.cmd clean verify javadoc:javadoc` passes: 107 tests, 0 failures, and Javadoc with no warnings.
 - GitHub Actions runs the same build on every push.
 - I ran the app by hand to try normal use, the sample bank file, saving and loading, and invalid input.
 - Every issue was merged through a pull request with a self-review comment.

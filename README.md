@@ -4,7 +4,7 @@ A Java command-line application that turns a group trip's shared expenses into a
 
 CSSD2101 Fall 2026 term project, done individually with the instructor's approval.
 
-> **Status:** in development. This README is updated with each finished issue.
+> **Status:** complete. All ten issues are done: 107 tests, 0 failures.
 
 ---
 
@@ -147,6 +147,8 @@ Requirements: JDK 26. Maven is not needed; the project includes the Maven wrappe
 
 Every push is built and tested automatically by GitHub Actions (`.github/workflows/ci.yml`).
 
+**Versions used:** JDK 26 (Eclipse Temurin 26 in CI), Maven 3.9.9 through the supplied wrapper, JUnit Jupiter 6.1.3, JaCoCo 0.8.15. The coverage report is written to `target/site/jacoco/index.html` by the build.
+
 ## 10. Using the app
 
 The app shows a numbered menu:
@@ -185,10 +187,22 @@ The app is built with dependency injection: `Main` creates the ledger, the repos
 |---|---|
 | [UML class diagram](docs/uml.md) | Every class, its main fields and methods, and how the classes connect |
 | [Design rationale](docs/design-rationale.md) | Why each pattern was chosen, the alternatives, the costs, and the known limitations |
-| [Requirements-to-test map](docs/test-map.md) | Every use case, rule and failure from this README, with the tests that prove it (106 tests) |
+| [Requirements-to-test map](docs/test-map.md) | Every use case, rule and failure from this README, with the tests that prove it (107 tests) |
 | [AI Assistance Log](docs/ai-log.md) | What AI was used for, and how its output was checked |
 
-## 12. Work plan and process
+## 12. Video walkthrough
+
+[Watch the code walkthrough (19:59, York University sign-in)](<https://yuoffice-my.sharepoint.com/:v:/r/personal/ahmad43_yorku_ca/_layouts/15/stream.aspx?id=%2Fpersonal%2Fahmad43_yorku_ca%2FDocuments%2FCSSD2101%20PROJECT%20VID.mp4&share=cQrGwCDVSD00T7RSV1uilR33EgUDvU08AbpRtAidDkwFDUUZ7Q&nav=eyJyZWZlcnJhbEluZm8iOnsicmVmZXJyYWxBcHAiOiJPbmVEcml2ZUZvckJ1c2luZXNzIiwicmVmZXJyYWxBcHBQbGF0Zm9ybSI6IldlYiIsInJlZmVycmFsTW9kZSI6InZpZXciLCJyZWZlcnJhbFZpZXciOiJNeUZpbGVzTGlua0NvcHkifX0>)
+
+| Time | Part |
+| --- | --- |
+| 0:00 | Scope: the problem, use cases, rules and failure behaviour |
+| 2:52 | Design and code: UML, `TripLedger`, Strategy, Repository, Observer, dependency injection |
+| 8:39 | Behaviour and failures: the app running, including invalid input, save and load, and a CSV with bad rows |
+| 16:24 | Tests and reproducibility: versions, the full build, test examples, the test map, CI |
+| 19:30 | Limitations |
+
+## 13. Work plan and process
 
 Each piece of work is a GitHub issue. Each issue is done on its own branch, tested, reviewed by me in a pull request, and merged into `main`.
 
@@ -203,9 +217,9 @@ Each piece of work is a GitHub issue. Each issue is done on its own branch, test
 | #7 | CSV bank import with review (F1, F2) | Dec 5 | Done |
 | #8 | Notifications (Observer) and console menu (F5) | Dec 5 | Done |
 | #9 | UML, design rationale, requirements-to-test map, AI log | Dec 6 | Done |
-| #10 | Video and ePortfolio | Dec 7 | To do |
+| #10 | Video and ePortfolio | Dec 8 | Done |
 
-## 13. Contributions and sources
+## 14. Contributions and sources
 
 - **Team:** individual project (approved by the instructor). I do all planning, coding, testing, and review. Self-review through pull requests replaces peer code review, as approved.
 - **Reused:** the Maven wrapper, plugin versions, and build settings come from the course's Lab 5 starter project. The safe-save idea (temporary file plus atomic move) was first used in my Lab 4; it is rewritten here for this project.
