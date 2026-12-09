@@ -1,6 +1,6 @@
 # Requirements-to-Test Map
 
-Every use case (U), rule (R) and failure (F) from the README, with the tests that prove it. Test names are `TestClass.method`. All 106 tests run on every push through GitHub Actions.
+Every use case (U), rule (R) and failure (F) from the README, with the tests that prove it. Test names are `TestClass.method`. All 107 tests run on every push through GitHub Actions.
 
 ## Use cases
 
@@ -33,7 +33,7 @@ Every use case (U), rule (R) and failure (F) from the README, with the tests tha
 | F2 | Bad rows are listed with reasons; the user imports good rows or cancels | `CsvBankImporterTest.collectsInvalidAmountsWithLineNumbers`, `CsvBankImporterTest.collectsInvalidDates`, `CsvBankImporterTest.keepsGoodRowsAndCollectsBadRowsInMixedFile`, `CsvBankImporterTest.collectsRowWithOneCommaAsBadRow`, `ConsoleAppTest.cancelsCsvImportWhenInvalidRowsAreRejected`, `ConsoleAppTest.importsValidCsvRowsWhenConfirmed` |
 | F3 | Someone not in the trip is rejected | `TripLedgerTest.rejectsUnknownPayerWithoutChangingExpensesOrBalances`, `TripLedgerTest.rejectsUnknownSplitMemberWithoutChangingExpensesOrBalances`, `TripLedgerTest.restoreRejectsExpenseWithUnknownMember`, `BalanceCalculatorTest.paymentWithUnknownMemberIsRejected` |
 | F4 | A failed save keeps the previous file; a bad file fails to load with a clear error | `FileTripRepositoryTest.failedSavePreservesPreviousFileAndDeletesTemporaryFile`, `FileTripRepositoryTest.loadingMissingFileThrowsIOException`, `FileTripRepositoryTest.badHeaderThrowsIOException`, `FileTripRepositoryTest.corruptRecordReportsLineNumber`, `FileTripRepositoryTest.invalidAmountReportsLineNumber`, `FileTripRepositoryTest.inconsistentSettledTripThrowsIOException` |
-| F5 | Invalid menu input shows an error and changes nothing | `ConsoleAppTest.invalidAmountDoesNotAddExpense`, `ConsoleAppTest.invalidCsvSplitSelectionIsAskedAgain`, `ConsoleAppTest.duplicateCsvSplitSelectionIsAskedAgain` |
+| F5 | Invalid menu input shows an error and changes nothing | `ConsoleAppTest.invalidAmountDoesNotAddExpense`, `ConsoleAppTest.invalidCsvSplitSelectionIsAskedAgain`, `ConsoleAppTest.duplicateCsvSplitSelectionIsAskedAgain`, `ConsoleAppTest.menuIsShownBeforeAnyInput` |
 
 ## Design features
 
